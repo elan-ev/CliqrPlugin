@@ -49,6 +49,13 @@ kann es in jeder Veranstaltung integriert werden: Dazu geht man
 genauso vor, [wie man auch das Forum, den Dateibereich oder das Wiki
 hinzufügen würde.](https://hilfe.studip.de/help/4.0/de/Basis/VeranstaltungenVerwaltenModule)
 
+### Fragensammlungen kopieren
+
+In der Übersicht können Lehrende mehrere Fragensammlungen auswählen und über „Kopieren“
+in eine eigene Veranstaltung des aktuellen Semesters übertragen. Fragen und Einstellungen
+werden kopiert, bisherige Abstimmungen und Antworten nicht. Ist Cliqr in der
+Zielveranstaltung noch nicht aktiviert, muss es dort zunächst aktiviert werden.
+
 ## Kompilieren
 
 Um _Stud.IP Cliqr_ selbst zu kompilieren, benötigt man:

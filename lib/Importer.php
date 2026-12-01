@@ -30,15 +30,20 @@ class Importer
         $dbh = \DBManager::get();
         $dbh->beginTransaction();
 
-        $this->decodeEntities();
+        try {
+            $this->decodeEntities();
 
-        if ($debug) {
-            foreach ($this->imported as $id => $sormObject) {
-                var_dump([$id, get_class($sormObject), $sormObject->id, json_encode($sormObject->toArray())]);
+            if ($debug) {
+                foreach ($this->imported as $id => $sormObject) {
+                    var_dump([$id, get_class($sormObject), $sormObject->id, json_encode($sormObject->toArray())]);
+                }
             }
-        }
 
-        $debug ? $dbh->rollBack() : $dbh->commit();
+            $debug ? $dbh->rollBack() : $dbh->commit();
+        } catch (\Throwable $exception) {
+            $dbh->rollBack();
+            throw $exception;
+        }
     }
 
     private function decodeEntities()
@@ -63,10 +68,14 @@ class Importer
         ];
 
         foreach ($this->import['entities'] as $id => $entity) {
-            if (!$klass = $mapping[$entity['type']]) {
+            if (!isset($mapping[$entity['type']])) {
                 throw new \RuntimeException('Wrong type');
             }
+            $klass = $mapping[$entity['type']];
             $this->imported[$id] = $klass::create(array_merge($baseAttrs, $entity['attributes']));
+            if (!$this->imported[$id]) {
+                throw new \RuntimeException('Could not import entity: '.$id);
+            }
         }
 
         foreach ($this->import['entities'] as $id => $entity) {
@@ -78,12 +87,16 @@ class Importer
             case DB\Assignment::class:
                 $test = $this->imported[$entity['relationships']['test']];
                 $sormObject->test_id = $test->id;
-                $sormObject->store();
+                if (!$sormObject->store()) {
+                    throw new \RuntimeException('Could not link imported task group: '.$id);
+                }
                 break;
 
             case DB\Test::class:
                 foreach ($entity['relationships']['tasks'] as $task) {
-                    $testTask = $sormObject->addTask($this->imported[$task]);
+                    if (!$sormObject->addTask($this->imported[$task])) {
+                        throw new \RuntimeException('Could not link imported task: '.$task);
+                    }
                 }
                 break;
             }

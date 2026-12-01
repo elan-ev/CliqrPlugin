@@ -18,7 +18,14 @@ class Exporter
 
     public function exportTaskGroup(DB\Assignment $taskGroup)
     {
-        $this->encodeTaskGroup($taskGroup);
+        return $this->exportTaskGroups([$taskGroup]);
+    }
+
+    public function exportTaskGroups($taskGroups)
+    {
+        foreach ($taskGroups as $taskGroup) {
+            $this->encodeTaskGroup($taskGroup);
+        }
 
         return json_encode($this->export, JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES);
     }

@@ -26,9 +26,17 @@ PageLayout::addHeadElement(
 <!-- BEGIN CLIQR PAGE -->
 <?php echo file_get_contents(__DIR__ . '/../../../dist/sprite.svg') ?>
 <div id="cliqr"></div>
+<? if ($json['userRole'] === 'lecturer'): ?>
+    <form id="cliqr-copy-task-groups" method="post" action="<?= htmlReady($controller->url_for('task_groups/copy_dialog', ['cid' => $cid])) ?>">
+        <?= CSRFProtection::tokenTag() ?>
+    </form>
+<? endif ?>
 <?= $this->render_partial('_noscript') ?>
 
 <link charset="utf-8" href="<?= $PLGNURL ?>/dist/studip-cliqr.css?v=<?= htmlReady($PLGNVRSN) ?>" rel="stylesheet" media="screen, print">
 <script src="<?= $PLGNURL ?>/dist/backbone-min.js"></script>
 <script charset="utf-8" src="<?= $PLGNURL ?>/dist/studip-cliqr.js?v=<?= htmlReady($PLGNVRSN) ?>"></script>
+<? if ($json['userRole'] === 'lecturer'): ?>
+    <script src="<?= $PLGNURL ?>/app/assets/copy-task-groups.js"></script>
+<? endif ?>
 <!-- END CLIQR PAGE -->

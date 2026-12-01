@@ -196,6 +196,91 @@ class TaskGroupsController extends CliqrStudipController
         $this->redirect('');
     }
 
+    public function copy_dialog_action()
+    {
+        \CSRFProtection::verifyUnsafeRequest();
+        $this->taskGroups = $this->selectedTaskGroups();
+        $this->courses = $this->copyTargetCourses();
+        \PageLayout::setTitle(_('Fragensammlungen kopieren'));
+    }
+
+    public function copy_action()
+    {
+        \CSRFProtection::verifyUnsafeRequest();
+        $taskGroups = $this->selectedTaskGroups();
+        $targetId = self::ensureMD5(\Request::option('target_course'));
+        $courses = $this->copyTargetCourses();
+        $target = null;
+        foreach ($courses as $course) {
+            if ($course->id === $targetId) {
+                $target = $course;
+                break;
+            }
+        }
+        if (!$target || !$GLOBALS['perm']->have_studip_perm('tutor', $targetId)) {
+            throw new \Trails_Exception(403);
+        }
+
+        $exporter = new \Cliqr\Exporter();
+        $importer = new \Cliqr\Importer('course', $targetId);
+        $importer->importString($exporter->exportTaskGroups($taskGroups));
+
+        \PageLayout::postSuccess(sprintf(
+            ngettext('Die Fragensammlung wurde nach „%s“ kopiert.', 'Die Fragensammlungen wurden nach „%s“ kopiert.', count($taskGroups)),
+            htmlReady($target->name)
+        ));
+        if (!$this->plugin->isActivated($targetId)) {
+            \PageLayout::postInfo(_('Cliqr muss in der Zielveranstaltung aktiviert werden, damit die kopierten Fragensammlungen dort sichtbar sind.'));
+        }
+        $this->redirect('', ['cid' => $this->cid]);
+    }
+
+    private function selectedTaskGroups()
+    {
+        if (!$this->can('index', 'TaskGroup')) {
+            throw new \Trails_Exception(403);
+        }
+
+        $ids = \Request::getArray('task_group_ids');
+        if (!$ids) {
+            throw new \Trails_Exception(400, 'Bitte wählen Sie mindestens eine Fragensammlung aus.');
+        }
+
+        $groups = [];
+        foreach ($ids as $id) {
+            if (!is_string($id) || !preg_match('/^[1-9][0-9]*$/', $id)) {
+                throw new \Trails_Exception(400, 'Ungültige Fragensammlung.');
+            }
+            if (isset($groups[$id])) {
+                continue;
+            }
+            $group = Assignment::findTaskGroup($this->cid, $id);
+            if (!$group || $group->range_type !== 'course' || !$this->can('read', 'TaskGroup', $group)) {
+                throw new \Trails_Exception(403);
+            }
+            $groups[$id] = $group;
+        }
+
+        return array_values($groups);
+    }
+
+    private function copyTargetCourses()
+    {
+        $semester = \Semester::findCurrent();
+        if (!$semester) {
+            throw new \RuntimeException('Das aktuelle Semester konnte nicht ermittelt werden.');
+        }
+
+        return \Course::findBySQL(
+            "JOIN seminar_user ON seminar_user.Seminar_id = seminare.Seminar_id
+             LEFT JOIN semester_courses ON semester_courses.course_id = seminare.Seminar_id
+             WHERE seminar_user.user_id = ? AND seminar_user.status IN ('dozent', 'tutor')
+               AND (semester_courses.semester_id = ? OR semester_courses.semester_id IS NULL)
+             ORDER BY seminare.Name",
+            [$GLOBALS['user']->id, $semester->id]
+        );
+    }
+
     public function duplicate_action($id)
     {
         $taskGroup = Assignment::findTaskGroup($this->cid, $id);
