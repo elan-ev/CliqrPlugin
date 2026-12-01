@@ -10,7 +10,7 @@
             <select name="target_course" required>
                 <option value=""><?= _('Bitte wählen') ?></option>
                 <? foreach ($courses as $course): ?>
-                    <option value="<?= htmlReady($course->id) ?>"><?= htmlReady($course->name) ?></option>
+                    <option value="<?= htmlReady($course->id) ?>"><?= htmlReady($course->name . ' (' . $course->getTextualSemester() . ')') ?></option>
                 <? endforeach ?>
             </select>
         </label>
@@ -18,6 +18,6 @@
             <?= Studip\Button::createAccept(_('Kopieren')) ?>
         </footer>
     <? else: ?>
-        <?= MessageBox::info(_('Sie haben keine Veranstaltungen im aktuellen Semester, in die Sie Fragensammlungen kopieren können.')) ?>
+        <?= MessageBox::info(_('Sie haben keine Veranstaltungen, in die Sie Fragensammlungen kopieren können.')) ?>
     <? endif ?>
 </form>

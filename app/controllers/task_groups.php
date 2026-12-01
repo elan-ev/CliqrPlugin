@@ -266,18 +266,13 @@ class TaskGroupsController extends CliqrStudipController
 
     private function copyTargetCourses()
     {
-        $semester = \Semester::findCurrent();
-        if (!$semester) {
-            throw new \RuntimeException('Das aktuelle Semester konnte nicht ermittelt werden.');
-        }
-
         return \Course::findBySQL(
             "JOIN seminar_user ON seminar_user.Seminar_id = seminare.Seminar_id
-             LEFT JOIN semester_courses ON semester_courses.course_id = seminare.Seminar_id
              WHERE seminar_user.user_id = ? AND seminar_user.status IN ('dozent', 'tutor')
-               AND (semester_courses.semester_id = ? OR semester_courses.semester_id IS NULL)
-             ORDER BY seminare.Name",
-            [$GLOBALS['user']->id, $semester->id]
+             ORDER BY (SELECT MIN(beginn) FROM semester_data
+                       JOIN semester_courses USING (semester_id)
+                       WHERE course_id = seminare.Seminar_id) DESC, seminare.Name",
+            [$GLOBALS['user']->id]
         );
     }
 
