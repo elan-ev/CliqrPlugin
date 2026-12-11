@@ -8,12 +8,14 @@ export default View.extend({
     ui: {
         export: '.js-export',
         duplicate: '.js-duplicate',
+        copy: '.js-copy',
         remove: '.js-remove',
     },
 
     triggers: {
         'click @ui.export': 'export:taskgroup',
         'click @ui.duplicate': 'duplicate:taskgroup',
+        'click @ui.copy': 'copy:taskgroup',
         'click @ui.remove': 'remove:taskgroup',
     },
 

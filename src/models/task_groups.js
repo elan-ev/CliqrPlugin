@@ -11,6 +11,16 @@ const TaskGroupsCollection = Backbone.Collection.extend({
     comparator(model) {
         return parseInt(model.id, 10);
     },
+
+    copy(ids, targetCourseId) {
+        return Backbone.ajax({
+            accepts: 'application/json',
+            contentType: 'application/json',
+            data: JSON.stringify({ task_group_ids: ids, target_course: targetCourseId }),
+            method: 'POST',
+            url: window.cliqr.config.PLUGIN_URL + 'task_groups/copy?cid=' + window.cliqr.config.CID,
+        });
+    },
 });
 
 export default TaskGroupsCollection;

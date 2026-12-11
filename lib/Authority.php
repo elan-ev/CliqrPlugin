@@ -12,13 +12,15 @@ class Authority extends \Authority\Authority
 
         $this->container = $container;
 
-        $this->addAlias('manage', ['create', 'update', 'index', 'read', 'delete', 'export', 'import']);
+        $this->addAlias('manage', ['create', 'update', 'index', 'read', 'delete', 'export', 'import', 'copy']);
         $this->addAlias('edit', ['create', 'update', 'delete']);
 
         // ***** TASK GROUP ****
 
-        $this->allow('manage', 'TaskGroup', function ($self) {
-            return $GLOBALS['perm']->have_studip_perm('tutor', $this->container['cid']);
+        $this->allow('manage', 'TaskGroup', function ($self, $resourceValue = null) {
+            $cid = $resourceValue instanceof \Course ? $resourceValue->id : $this->container['cid'];
+
+            return $GLOBALS['perm']->have_studip_perm('tutor', $cid);
         });
 
         // ***** TASK ****

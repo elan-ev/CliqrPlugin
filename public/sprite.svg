@@ -87,6 +87,9 @@
   <symbol xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" viewBox="0 0 16 16" id="exclaim-circle">
     <path d="M7.999.973a6.997 6.997 0 1 0 .002 13.994A6.997 6.997 0 0 0 8 .973zm0 12.579a5.589 5.589 0 0 1-5.581-5.579 5.59 5.59 0 0 1 5.581-5.585 5.591 5.591 0 0 1 5.582 5.585 5.59 5.59 0 0 1-5.582 5.579zm.006-3.426c-.683 0-1.16.49-1.16 1.175 0 .671.464 1.172 1.147 1.172h.013c.698 0 1.148-.501 1.148-1.172-.01-.685-.462-1.175-1.148-1.175zm.736-.646l.286-5.845H6.974L7.27 9.48h1.471z"></path>
   </symbol>
+  <symbol xmlns="http://www.w3.org/2000/svg" id="file-copy" fill="currentColor" viewBox="0 0 64 64">
+    <path fill="none" d="M0 0h64v64H0z"/><path d="M18 4v49h21.71c1.87 0 3.67-.75 4.99-2.09l6.29-6.39A7 7 0 0 0 53 39.61V4zm24.5 43.99v-5.5h5.41zm6.89-12.5c0 1.93-1.57 3.5-3.5 3.5H39v6.89c0 1.93-1.57 3.5-3.5 3.5H21.61V7.61h27.78V35.5ZM10 49h3v3h-3zm0-6h3v3h-3zm0-6h3v3h-3zm0-6h3v3h-3zm0-6h3v3h-3zm0-6h3v3h-3zm3 36h-3v5h5v-3h-2zm-3-44v5h3v-2h2v-3zm8 46h3v3h-3zm6 0h3v3h-3zm6 0h3v3h-3zm6 0h3v3h-3zm8 0h-2v3h5v-5h-3z"/>
+  </symbol>
   <symbol xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" viewBox="0 0 16 16" id="folder-full">
     <path d="M13.125 5.495v8h-12v-8h12m1-1h-14v10h14v-10z"></path>
     <path d="M7.175 2.995l-.299-1.49h-4l-.3 1.49H1.375v1h13.5v9.5l1-1v-9.5z"></path>

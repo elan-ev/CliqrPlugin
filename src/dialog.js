@@ -5,13 +5,53 @@ const showConfirmDialog = function (question, yes, no = null) {
     window.STUDIP.Dialog.confirm(question, yes, no);
 };
 
+// Mirrors Stud.IP core's extractButtons()
+function extractDialogButtons(element) {
+    const buttons = [];
+
+    Backbone.$('[data-dialog-button]', element)
+        .hide()
+        .find('a,button')
+        .addBack()
+        .filter('a,button')
+        .each(function () {
+            const id = Backbone.$(this).uniqueId().attr('id');
+            const classes = (Backbone.$(this).attr('class') || '').replace(/\bbutton\b/, '').trim();
+
+            buttons.push({
+                id,
+                text: Backbone.$(this).text(),
+                class: classes,
+                name: Backbone.$(this).attr('name') || '',
+                disabled: Backbone.$(this).is(':disabled'),
+                click: () => this.click(),
+            });
+        });
+
+    return buttons;
+}
+
 const showDialog = function (backboneView, dialogOptions) {
-    return new Promise(function (resolve, reject) {
+    return new Promise(function (resolve) {
         const hygenicDialogClass = _.uniqueId('cliqr--dialog-');
 
-        Backbone.$(document).on(`dialog-update.${hygenicDialogClass}`, (event, data) => {
+        Backbone.$(document).on(`dialog-update.${hygenicDialogClass}`, (_, data) => {
             if (data.dialog.closest('.ui-dialog').hasClass(hygenicDialogClass)) {
-                data.dialog.append(backboneView.$el).dialog('open');
+                data.dialog.append(backboneView.$el);
+
+                const buttons = extractDialogButtons(backboneView.$el);
+                const cancelButton = buttons.find((button) => button.class.split(' ').includes('cancel'));
+                if (cancelButton) {
+                    cancelButton.click = () => data.dialog.dialog('close');
+                } else {
+                    buttons.push({
+                        text: 'Schließen',
+                        class: 'cancel',
+                        click: () => data.dialog.dialog('close'),
+                    });
+                }
+
+                data.dialog.dialog('option', 'buttons', buttons).dialog('open');
                 resolve(() => data.dialog.dialog('close'));
             }
         });
@@ -36,7 +76,7 @@ const showDialog = function (backboneView, dialogOptions) {
         );
 
         window.STUDIP.Dialog.show('', {
-            buttons: null,
+            buttons: false,
             id: hygenicDialogClass,
             ...dialogOptions,
             dialogClass: `cliqr--dialog ${hygenicDialogClass}`,

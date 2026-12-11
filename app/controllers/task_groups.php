@@ -213,6 +213,120 @@ class TaskGroupsController extends CliqrStudipController
         $this->redirect('task_groups/show/' . $duplicate->id);
     }
 
+    public function copy_targets_action()
+    {
+        if (!$this->can('copy', 'TaskGroup')) {
+            throw new \Trails_Exception(403);
+        }
+
+        $this->render_json(array_map(
+            function ($course) {
+                return [
+                    'id' => $course->id,
+                    'name' => $course->name,
+                    'semester' => $course->getTextualSemester(),
+                ];
+            },
+            $this->fetchCopyTargetCourses()
+        ));
+    }
+
+    public function copy_action()
+    {
+        if (!$this->can('copy', 'TaskGroup')) {
+            throw new \Trails_Exception(403);
+        }
+
+        if (!$this->hasJSONContentType()) {
+            throw new \Trails_Exception(400, 'Der Request muss im JSON-Format gesendet werden.');
+        }
+        $json = $this->parseJSONBody();
+
+        $taskGroups = $this->selectedTaskGroups($json['task_group_ids'] ?? null);
+        $target = $this->resolveCopyTarget($this->resolveTargetId($json));
+        if (!$this->can('copy', 'TaskGroup', $target)) {
+            throw new \Trails_Exception(403);
+        }
+
+        (new \Cliqr\Copier())->copyTaskGroups($taskGroups, $target);
+
+        $this->render_json(['status' => 'OK']);
+    }
+
+    private function resolveTargetId($json)
+    {
+        $targetId = $json['target_course'] ?? null;
+        if (!is_string($targetId)) {
+            throw new \Trails_Exception(400, 'Ungültige Zielveranstaltung.');
+        }
+
+        return self::ensureMD5($targetId);
+    }
+
+    private function resolveCopyTarget($targetId)
+    {
+        if (!$target = $this->findCopyTargetCourse($targetId)) {
+            throw new \Trails_Exception(403);
+        }
+
+        return $target;
+    }
+
+    private function selectedTaskGroups($ids)
+    {
+        if (!is_array($ids) || !$ids) {
+            throw new \Trails_Exception(400, 'Bitte wählen Sie mindestens eine Fragensammlung aus.');
+        }
+
+        $groups = [];
+        foreach ($ids as $id) {
+            if (!is_string($id) || !preg_match('/^[1-9][0-9]*$/', $id)) {
+                throw new \Trails_Exception(400, 'Ungültige Fragensammlung.');
+            }
+            if (isset($groups[$id])) {
+                continue;
+            }
+            $group = Assignment::findTaskGroup($this->cid, $id);
+            if (!$group || $group->range_type !== 'course') {
+                throw new \Trails_Exception(403);
+            }
+            $groups[$id] = $group;
+        }
+
+        return array_values($groups);
+    }
+
+    private function findCopyTargetCourse($targetId)
+    {
+        [$condition, $params] = $this->copyTargetCoursesCondition();
+
+        return \Course::findOneBySQL($condition.' AND seminare.Seminar_id = ?', [...$params, $targetId]);
+    }
+
+    private function fetchCopyTargetCourses()
+    {
+        [$condition, $params] = $this->copyTargetCoursesCondition();
+
+        return \Course::findBySQL(
+            $condition.' ORDER BY (SELECT MIN(beginn) FROM semester_data
+                       JOIN semester_courses USING (semester_id)
+                       WHERE course_id = seminare.Seminar_id) DESC, seminare.Name',
+            $params
+        );
+    }
+
+    private function copyTargetCoursesCondition()
+    {
+        return [
+            "JOIN seminar_user ON seminar_user.Seminar_id = seminare.Seminar_id
+             JOIN tools_activated ON tools_activated.range_id = seminare.Seminar_id
+                                  AND tools_activated.plugin_id = ?
+             WHERE seminar_user.user_id = ? AND seminar_user.status IN ('dozent', 'tutor')
+                   AND seminare.Seminar_id != ?",
+            [$this->plugin->getPluginId(), $GLOBALS['user']->id, $this->cid],
+        ];
+    }
+
     /**
      * @SuppressWarnings(PHPMD.CamelCaseMethodName)
      */

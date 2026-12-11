@@ -1,0 +1,26 @@
+<form class="cliqr--task-groups-copy-form default" method="post" accept-char="UTF-8">
+    {{#if hasTargets}}
+        <fieldset>
+            <label>
+                Zielveranstaltung
+                <select name="target_course" required>
+                    <option value="">Bitte wählen</option>
+                    {{#each targets}}
+                        <option value="{{id}}">{{name}} ({{semester}})</option>
+                    {{/each}}
+                </select>
+            </label>
+        </fieldset>
+
+        <footer data-dialog-button>
+            {{button "copy" "Kopieren" type="submit"}}
+            {{button "cancel" "Abbrechen" class="cancel"}}
+        </footer>
+    {{else}}
+        <p>Sie haben keine Veranstaltung mit aktiviertem Cliqr, in die Sie Fragensammlungen kopieren können.</p>
+
+        <footer data-dialog-button>
+            {{button "cancel" "Schließen" class="cancel"}}
+        </footer>
+    {{/if}}
+</form>

@@ -41,7 +41,7 @@ class Exporter
             'id' => $id,
         ];
 
-        $attributes = $taskGroup->toArray('type active options');
+        $attributes = $taskGroup->toArray(TaskGroupEntityType::TaskGroup->attributes());
         $attributes['active'] = (int) $attributes['active'];
         $entry['attributes'] = $attributes;
 
@@ -65,7 +65,7 @@ class Exporter
             'id' => $id,
         ];
 
-        $entry['attributes'] = $test->toArray('title description options');
+        $entry['attributes'] = $test->toArray(TaskGroupEntityType::Test->attributes());
 
         $this->export['entities'][$id] = &$entry;
 
@@ -90,7 +90,7 @@ class Exporter
             'id' => $id,
         ];
 
-        $entry['attributes'] = $task->toArray('type title description task options');
+        $entry['attributes'] = $task->toArray(TaskGroupEntityType::Task->attributes());
 
         $this->export['entities'][$id] = $entry;
     }

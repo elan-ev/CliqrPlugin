@@ -47,12 +47,6 @@ class Importer
             return;
         }
 
-        $mapping = [
-            'task_group' => DB\Assignment::class,
-            'test' => DB\Test::class,
-            'task' => DB\Task::class,
-        ];
-
         $now = time();
         $baseAttrs = [
             'range_type' => $this->range_type,
@@ -63,25 +57,24 @@ class Importer
         ];
 
         foreach ($this->import['entities'] as $id => $entity) {
-            if (!$klass = $mapping[$entity['type']]) {
+            if (!$type = TaskGroupEntityType::tryFrom($entity['type'])) {
                 throw new \RuntimeException('Wrong type');
             }
+            $klass = $type->modelClass();
             $this->imported[$id] = $klass::create(array_merge($baseAttrs, $entity['attributes']));
         }
 
         foreach ($this->import['entities'] as $id => $entity) {
-            // var_dump("relate $id/".$this->imported[$id]->id);
-
             $sormObject = $this->imported[$id];
 
-            switch ($mapping[$entity['type']]) {
-            case DB\Assignment::class:
+            switch (TaskGroupEntityType::from($entity['type'])) {
+            case TaskGroupEntityType::TaskGroup:
                 $test = $this->imported[$entity['relationships']['test']];
                 $sormObject->test_id = $test->id;
                 $sormObject->store();
                 break;
 
-            case DB\Test::class:
+            case TaskGroupEntityType::Test:
                 foreach ($entity['relationships']['tasks'] as $task) {
                     $testTask = $sormObject->addTask($this->imported[$task]);
                 }

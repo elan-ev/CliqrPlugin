@@ -6,6 +6,7 @@ import * as TaskGroups from '../index.js';
 import ListItemView from './list-item.js';
 import indexTemplate from './view.hbs';
 import Radio from 'backbone.radio';
+import CopyTargetsCollection from '../../../models/copy_targets.js';
 
 export default CollectionView.extend({
     className: 'cliqr--task-groups-index',
@@ -95,5 +96,24 @@ export default CollectionView.extend({
         event.preventDefault();
 
         window.open(model.exportURL());
+    },
+
+    onChildviewCopyTaskgroup({ model }, event) {
+        event.preventDefault();
+
+        Radio.channel('layout').request('show:loading');
+        const targets = new CopyTargetsCollection();
+        targets
+            .fetch()
+            .then(() => this.openCopyDialog([model], targets))
+            .catch((error) => showError('Could not load copy targets', error))
+            .then(() => Radio.channel('layout').request('hide:loading'));
+    },
+
+    openCopyDialog(taskGroups, targets) {
+        const copyDialog = new TaskGroups.CopyView({ taskGroups, targets, store: this.store });
+        return showDialog(copyDialog.render(), { title: 'Fragensammlung kopieren', size: 'medium' }).then(
+            (closer) => copyDialog.once('cancel', closer),
+        );
     },
 });
