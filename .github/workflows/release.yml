@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   release:
@@ -55,6 +57,11 @@ jobs:
 
       - name: Rename zip with version
         run: mv cliqr.zip "cliqr-${GITHUB_REF_NAME}.zip"
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: cliqr-${{ github.ref_name }}.zip
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v3
