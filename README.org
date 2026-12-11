@@ -53,6 +53,21 @@ Es wird die folgende Vorgehensweise empfohlen:
    genauso vor, [[https://hilfe.studip.de/help/4.0/de/Basis/VeranstaltungenVerwaltenModule][wie man auch das Forum, den Dateibereich oder das Wiki
    hinzufügen würde.]]
 
+*** Verifizierung
+
+   Ab dem nächsten veröffentlichten Release signiert die Release-Pipeline
+   jede ZIP-Datei mit einer [[https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds][GitHub Build Provenance Attestation]]. Damit lässt
+   sich belegen, dass eine heruntergeladene Datei tatsächlich vom
+   GitHub-Actions-Workflow dieses Repositories gebaut wurde, nicht manuell
+   hochgeladen:
+
+#+BEGIN_SRC bash :results silent
+gh attestation verify cliqr-X.Y.Z.zip --repo elan-ev/CliqrPlugin
+#+END_SRC
+
+   (benötigt die [[https://cli.github.com][GitHub CLI]], ersetze =X.Y.Z= durch die
+   heruntergeladene Version).
+
 ** Kompilieren
    :PROPERTIES:
    :header-args: :dir /tmp/CliqrPlugin

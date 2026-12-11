@@ -49,6 +49,20 @@ kann es in jeder Veranstaltung integriert werden: Dazu geht man
 genauso vor, [wie man auch das Forum, den Dateibereich oder das Wiki
 hinzufügen würde.](https://hilfe.studip.de/help/4.0/de/Basis/VeranstaltungenVerwaltenModule)
 
+### Verifizierung
+
+Ab dem nächsten veröffentlichten Release signiert die Release-Pipeline jede
+ZIP-Datei mit einer [GitHub Build Provenance
+Attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds).
+Damit lässt sich belegen, dass eine heruntergeladene Datei tatsächlich vom
+GitHub-Actions-Workflow dieses Repositories gebaut wurde, nicht manuell
+hochgeladen:
+
+    gh attestation verify cliqr-X.Y.Z.zip --repo elan-ev/CliqrPlugin
+
+(benötigt die [GitHub CLI](https://cli.github.com), ersetze `X.Y.Z` durch
+die heruntergeladene Version).
+
 ## Kompilieren
 
 Um _Stud.IP Cliqr_ selbst zu kompilieren, benötigt man:
