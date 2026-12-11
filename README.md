@@ -54,7 +54,7 @@ hinzufügen würde.](https://hilfe.studip.de/help/4.0/de/Basis/VeranstaltungenVe
 Um _Stud.IP Cliqr_ selbst zu kompilieren, benötigt man:
 
 - [PHP](https://secure.php.net/) (mind. v5.5) und
-- [Node.js](https://nodejs.org) (und das darin enthaltene `npm`)
+- [Node.js](https://nodejs.org) und [pnpm](https://pnpm.io) (pnpm wird nicht mit Node.js mitgeliefert)
 
 Sobald man _Stud.IP Cliqr_ ausgecheckt hat:
 
@@ -69,16 +69,16 @@ Nun werden die notwendigen PHP-Pakete mit `composer` installiert:
 
     php composer.phar install --no-dev
 
-Zum Kompilieren des JavaScript-Codes benötigen wir JavaScript-Pakete, die mit `npm` installiert werden:
+Zum Kompilieren des JavaScript-Codes benötigen wir JavaScript-Pakete, die mit `pnpm` installiert werden:
 
-    npm install
+    pnpm install
 
 Jetzt kann es mit dem Kompilieren losgehen:
 
-    npm run build-prod
+    pnpm run build-prod
 
 Zum Schluß muss noch das Stud.IP-Plugin gepackt werden:
 
-    npm run zip > /dev/null
+    pnpm run zip > /dev/null
 
 Das Endergebnis ist eine fertige ZIP-Datei, die in Stud.IP-Installationen wie üblich eingespielt werden kann.
