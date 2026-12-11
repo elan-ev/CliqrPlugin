@@ -30,15 +30,20 @@ class Importer
         $dbh = \DBManager::get();
         $dbh->beginTransaction();
 
-        $this->decodeEntities();
+        try {
+            $this->decodeEntities();
 
-        if ($debug) {
-            foreach ($this->imported as $id => $sormObject) {
-                var_dump([$id, get_class($sormObject), $sormObject->id, json_encode($sormObject->toArray())]);
+            if ($debug) {
+                foreach ($this->imported as $id => $sormObject) {
+                    var_dump([$id, get_class($sormObject), $sormObject->id, json_encode($sormObject->toArray())]);
+                }
             }
-        }
 
-        $debug ? $dbh->rollBack() : $dbh->commit();
+            $debug ? $dbh->rollBack() : $dbh->commit();
+        } catch (\Throwable $exception) {
+            $dbh->rollBack();
+            throw $exception;
+        }
     }
 
     private function decodeEntities()

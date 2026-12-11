@@ -18,9 +18,16 @@ class Exporter
 
     public function exportTaskGroup(DB\Assignment $taskGroup)
     {
-        $this->encodeTaskGroup($taskGroup);
+        $this->exportTaskGroups([$taskGroup]);
 
         return json_encode($this->export, JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES);
+    }
+
+    public function exportTaskGroups($taskGroups)
+    {
+        foreach ($taskGroups as $taskGroup) {
+            $this->encodeTaskGroup($taskGroup);
+        }
     }
 
     private function encodeID(\SimpleORMap $sormObject)
