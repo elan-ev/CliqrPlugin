@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Verify tag matches plugin version
+        run: |
+          MANIFEST_VERSION="$(grep -m1 '^version=' plugin.manifest | cut -d= -f2)"
+          PACKAGE_VERSION="$(jq -r .version package.json)"
+          if [ "$GITHUB_REF_NAME" != "$MANIFEST_VERSION" ] || [ "$GITHUB_REF_NAME" != "$PACKAGE_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match plugin.manifest version ($MANIFEST_VERSION) or package.json version ($PACKAGE_VERSION)"
+            exit 1
+          fi
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          tools: composer:v2
+
+      - name: Install PHP dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build production assets
+        run: pnpm run build-prod
+
+      - name: Package plugin zip
+        run: pnpm run zip
+
+      - name: Rename zip with version
+        run: mv cliqr.zip "cliqr-${GITHUB_REF_NAME}.zip"
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: ${{ github.ref_name }}
+          files: cliqr-${{ github.ref_name }}.zip
+          generate_release_notes: true
